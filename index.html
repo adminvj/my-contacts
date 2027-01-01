@@ -20,9 +20,10 @@ dialog::backdrop{background:#0008}.num{border:1px solid var(--line);border-radiu
 .two{display:flex;gap:8px;margin-top:10px}.two>*{flex:1}.alt{background:var(--card);color:var(--tx);border:1px solid var(--line)}
 .sw{width:42px;height:42px;border-radius:50%}
 #view .av{width:110px;height:110px;font-size:40px;margin:auto}
+#fv,#menu{background:none;font-size:2rem;line-height:1;width:52px;height:52px;padding:0}
 </style></head><body>
-<header><div class="top"><h1>My Contacts <small id="count"></small></h1><button id="menu" aria-label="Settings">⚙</button></div>
-<input id="q" type="search" placeholder="Search name, number or address"><button id="fv" style="border:1px solid #fff8">☆ Show favourites</button></header>
+<header><div class="top"><h1>My Contacts <small id="count"></small></h1><span style="display:flex;gap:4px"><button id="fv" aria-label="Show favourites">☆</button><button id="menu" aria-label="Settings">⚙</button></span></div>
+<input id="q" type="search" placeholder="Search name, number or address"></header>
 <main id="list"></main><button id="add">+ New contact</button>
 <dialog id="view"></dialog>
 
@@ -73,7 +74,7 @@ const rec={id:cur?cur.id:crypto.randomUUID(),name:$('#name').value.trim(),email:
 $('#photo').onchange=async e=>{if(!e.target.files[0])return;const b=await createImageBitmap(e.target.files[0]),k=Math.min(1,600/Math.max(b.width,b.height)),v=document.createElement('canvas');
 v.width=b.width*k;v.height=b.height*k;v.getContext('2d').drawImage(b,0,0,v.width,v.height);pic=v.toDataURL('image/jpeg',.85);$('#pv').innerHTML=av(pic)};
 $('#list').onclick=e=>{const r=e.target.closest('.row');if(r&&!e.target.closest('a'))view(all.find(c=>c.id===r.dataset.id))};
-$('#fv').onclick=()=>{favOnly=!favOnly;$('#fv').textContent=favOnly?'Show all contacts':'☆ Show favourites';draw()};
+$('#fv').onclick=()=>{favOnly=!favOnly;$('#fv').textContent=favOnly?'⭐':'☆';draw()};
 const size=v=>document.documentElement.style.fontSize=v+'px';$('#size').value=localStorage.size||'16';size($('#size').value);$('#size').onchange=e=>{localStorage.size=e.target.value;size(e.target.value)};
 $('#add').onclick=()=>show();$('#more').onclick=()=>numRow();$('#cancel').onclick=()=>$('#edit').close();$('#q').oninput=draw;
 $('#del').onclick=()=>{if(confirm('Delete this contact?')){write(s=>s.delete(cur.id));$('#edit').close()}};
