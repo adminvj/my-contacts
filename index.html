@@ -60,9 +60,10 @@ $('#list').innerHTML=h||'<p>No contacts found. Tap “New contact”, or import 
 function view(c){$('#view').innerHTML=`${av(c.photo,c.name)}<h1 style="text-align:center;margin:10px">${esc(c.name)}</h1>
 ${c.nums.map(x=>`<div class="num"><small>${esc(x.t)}</small><div style="font-size:1.25rem">${esc(x.n)}</div><div style="white-space:pre-line">Address: ${esc(x.a)||'Not added'}</div>${x.n?`<div class="two"><a class="btn" style="text-decoration:none" href="tel:${esc(x.n)}">Call</a><a class="btn" style="text-decoration:none" href="sms:${esc(x.n)}">Message</a></div>`:''}</div>`).join('')}
 <p>Email: ${esc(c.email)||'Not added'}</p><p style="white-space:pre-line">Notes: ${esc(c.note)||'Not added'}</p>
-<button id="star" style="width:100%">${c.fav?'★ Remove star':'☆ Mark with star'}</button><div class="two"><button class="alt" id="back">Close</button><button id="ed">Edit</button></div>`;
+<button id="star" style="width:100%">${c.fav?'★ Remove star':'☆ Mark with star'}</button><button id="share" style="width:100%;margin-top:8px">Share contact</button><div class="two"><button class="alt" id="back">Close</button><button id="ed">Edit</button></div>`;
 $('#back').onclick=()=>$('#view').close();$('#ed').onclick=()=>{$('#view').close();show(c)};
-$('#star').onclick=()=>{c.fav=!c.fav;write(s=>s.put(c));view(c)};if(!$('#view').open)$('#view').showModal()}
+$('#share').onclick=()=>{const text=[c.name,...c.nums.map(x=>[x.t+': '+x.n,x.a].filter(Boolean).join('\n')),c.email].filter(Boolean).join('\n');
+if(navigator.share)navigator.share({text}).catch(()=>{});else navigator.clipboard.writeText(text).then(()=>alert('Contact copied'))};$('#star').onclick=()=>{c.fav=!c.fav;write(s=>s.put(c));view(c)};if(!$('#view').open)$('#view').showModal()}
 function numRow(x={}){const d=document.createElement('div');d.className='num';
 d.innerHTML=`<select>${['Mobile','Home','Work','Other'].map(t=>`<option${t===x.t?' selected':''}>${t}</option>`).join('')}</select><input type="tel" placeholder="Phone number" value="${esc(x.n)}"><textarea placeholder="Address for this number">${esc(x.a)}</textarea><button type="button" class="alt">Remove</button>`;
 d.querySelector('button').onclick=()=>d.remove();$('#nums').append(d)}
