@@ -21,7 +21,7 @@ dialog::backdrop{background:#0008}.num{border:1px solid var(--line);border-radiu
 .sw{width:42px;height:42px;border-radius:50%}
 #view .av{width:100%;height:160px;border-radius:12px;font-size:64px;margin:auto}#view img.av{display:block;height:auto;max-height:65vh;object-fit:contain}
 #fv,#menu{background:none;font-size:2rem;line-height:1;width:52px;height:52px;padding:0}
-#view .av{width:50%;height:auto;aspect-ratio:3/4;object-fit:cover}#view img.av{max-height:none}#cv{width:70%;display:block;margin:auto;touch-action:none;border-radius:12px}
+#view .av{width:50%;height:auto;aspect-ratio:4/3;object-fit:cover}#view img.av{max-height:none}#cv{width:90%;display:block;margin:auto;touch-action:none;border-radius:12px}
 </style></head><body>
 <header><div class="top"><h1>My Contacts <small id="count"></small></h1><span style="display:flex;gap:4px"><button id="fv" aria-label="Show favourites">☆</button><button id="menu" aria-label="Settings">⚙</button></span></div>
 <input id="q" type="search" placeholder="Search name, number or address"></header>
@@ -37,7 +37,7 @@ dialog::backdrop{background:#0008}.num{border:1px solid var(--line);border-radiu
 <button type="button" class="alt" id="del" style="width:100%;margin-top:8px;color:#d33">Delete contact</button>
 </form></dialog>
 
-<dialog id="crop"><p>Drag the photo to move it. Use the slider to zoom.</p><canvas id="cv" width="750" height="1000"></canvas><input id="zoom" type="range" min="1" max="5" step="0.01" aria-label="Zoom"><div class="two"><button type="button" class="alt" id="cno">Cancel</button><button type="button" id="cok">Use photo</button></div></dialog>
+<dialog id="crop"><p>Drag the photo to move it. Use the slider to zoom.</p><canvas id="cv" width="1000" height="750"></canvas><input id="zoom" type="range" min="1" max="5" step="0.01" aria-label="Zoom"><div class="two"><button type="button" class="alt" id="cno">Cancel</button><button type="button" id="cok">Use photo</button></div></dialog>
 <dialog id="set">
 <h2>Text size</h2><select id="size"><option value="14">Small</option><option value="16">Normal</option><option value="19">Large</option><option value="22">Extra large</option></select><h2>Appearance</h2><button class="alt" id="dark" style="width:100%">Light / dark mode</button><div class="two" id="colors"></div>
 <h2>Import contacts</h2><label class="btn">Gmail file (.csv or .vcf) or phone backup (.vcf)<input id="imp" type="file" accept=".csv,.vcf,text/*" hidden></label>
@@ -75,13 +75,13 @@ for(const k of['name','email','note'])$('#'+k).value=c&&c[k]||'';
 $('#f').onsubmit=()=>{const nums=[...document.querySelectorAll('#nums .num')].map(d=>({t:d.children[0].value,n:d.children[1].value.trim(),a:d.children[2].value.trim()})).filter(x=>x.n||x.a);
 const rec={id:cur?cur.id:crypto.randomUUID(),name:$('#name').value.trim(),email:$('#email').value,note:$('#note').value,photo:pic,nums,fav:!!(cur&&cur.fav)};write(s=>s.put(rec));setTimeout(()=>view(rec),100)};
 const cv=$('#cv'),im=new Image();let x=0,y=0,last;
-function paint(){const s=Math.max(750/im.width,1000/im.height)*$('#zoom').value,w=im.width*s,ht=im.height*s;
-x=Math.min(0,Math.max(750-w,x));y=Math.min(0,Math.max(1000-ht,y));const g=cv.getContext('2d');g.clearRect(0,0,750,1000);g.drawImage(im,x,y,w,ht)}
-im.onload=()=>{$('#zoom').value=1;const s=Math.max(750/im.width,1000/im.height);x=(750-im.width*s)/2;y=(1000-im.height*s)/2;paint();$('#crop').showModal()};
+function paint(){const s=Math.max(1000/im.width,750/im.height)*$('#zoom').value,w=im.width*s,ht=im.height*s;
+x=Math.min(0,Math.max(1000-w,x));y=Math.min(0,Math.max(750-ht,y));const g=cv.getContext('2d');g.clearRect(0,0,1000,750);g.drawImage(im,x,y,w,ht)}
+im.onload=()=>{$('#zoom').value=1;const s=Math.max(1000/im.width,750/im.height);x=(1000-im.width*s)/2;y=(750-im.height*s)/2;paint();$('#crop').showModal()};
 im.onerror=()=>alert('This photo could not be opened.');
 $('#zoom').oninput=paint;
 cv.onpointerdown=e=>{last=e;cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=()=>last=null;
-cv.onpointermove=e=>{if(!last)return;const k=750/cv.clientWidth;x+=(e.clientX-last.clientX)*k;y+=(e.clientY-last.clientY)*k;last=e;paint()};
+cv.onpointermove=e=>{if(!last)return;const k=1000/cv.clientWidth;x+=(e.clientX-last.clientX)*k;y+=(e.clientY-last.clientY)*k;last=e;paint()};
 $('#photo').onchange=e=>{const f=e.target.files[0];if(f)im.src=URL.createObjectURL(f);e.target.value=''};
 $('#recrop').onclick=()=>{if(!pic)return alert('Choose a photo first.');im.src='';im.src=pic};
 $('#cno').onclick=()=>$('#crop').close();
