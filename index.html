@@ -19,7 +19,7 @@ dialog{width:min(94vw,520px);max-height:92vh;border:0;border-radius:18px;backgro
 dialog::backdrop{background:#0008}.num{border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
 .two{display:flex;gap:8px;margin-top:10px}.two>*{flex:1}.alt{background:var(--card);color:var(--tx);border:1px solid var(--line)}
 .sw{width:42px;height:42px;border-radius:50%}
-#view .av{width:110px;height:110px;font-size:40px;margin:auto}
+#view .av{width:100%;height:160px;border-radius:12px;font-size:64px;margin:auto}#view img.av{display:block;height:auto;max-height:65vh;object-fit:contain}
 #fv,#menu{background:none;font-size:2rem;line-height:1;width:52px;height:52px;padding:0}
 </style></head><body>
 <header><div class="top"><h1>My Contacts <small id="count"></small></h1><span style="display:flex;gap:4px"><button id="fv" aria-label="Show favourites">☆</button><button id="menu" aria-label="Settings">⚙</button></span></div>
@@ -72,8 +72,8 @@ for(const k of['name','email','note'])$('#'+k).value=c&&c[k]||'';
 (c&&c.nums.length?c.nums:[{}]).forEach(numRow);$('#pv').innerHTML=av(pic,c&&c.name);$('#del').hidden=!c;$('#edit').showModal()}
 $('#f').onsubmit=()=>{const nums=[...document.querySelectorAll('#nums .num')].map(d=>({t:d.children[0].value,n:d.children[1].value.trim(),a:d.children[2].value.trim()})).filter(x=>x.n||x.a);
 const rec={id:cur?cur.id:crypto.randomUUID(),name:$('#name').value.trim(),email:$('#email').value,note:$('#note').value,photo:pic,nums,fav:!!(cur&&cur.fav)};write(s=>s.put(rec));setTimeout(()=>view(rec),100)};
-$('#photo').onchange=async e=>{if(!e.target.files[0])return;const b=await createImageBitmap(e.target.files[0]),k=Math.min(1,600/Math.max(b.width,b.height)),v=document.createElement('canvas');
-v.width=b.width*k;v.height=b.height*k;v.getContext('2d').drawImage(b,0,0,v.width,v.height);pic=v.toDataURL('image/jpeg',.85);$('#pv').innerHTML=av(pic)};
+$('#photo').onchange=async e=>{if(!e.target.files[0])return;const b=await createImageBitmap(e.target.files[0]),k=Math.min(1,1200/Math.max(b.width,b.height)),v=document.createElement('canvas');
+v.width=b.width*k;v.height=b.height*k;v.getContext('2d').drawImage(b,0,0,v.width,v.height);pic=v.toDataURL('image/jpeg',.9);$('#pv').innerHTML=av(pic)};
 $('#list').onclick=e=>{const r=e.target.closest('.row');if(r&&!e.target.closest('a'))view(all.find(c=>c.id===r.dataset.id))};
 $('#fv').onclick=()=>{favOnly=!favOnly;$('#fv').textContent=favOnly?'⭐':'☆';draw()};
 const size=v=>document.documentElement.style.fontSize=v+'px';$('#size').value=localStorage.size||'16';size($('#size').value);$('#size').onchange=e=>{localStorage.size=e.target.value;size(e.target.value)};
