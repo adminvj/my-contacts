@@ -19,24 +19,11 @@ dialog{width:min(94vw,520px);max-height:92vh;border:0;border-radius:18px;backgro
 dialog::backdrop{background:#0008}.num{border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
 .two{display:flex;gap:8px;margin-top:10px}.two>*{flex:1}.alt{background:var(--card);color:var(--tx);border:1px solid var(--line)}
 .sw{width:42px;height:42px;border-radius:50%}
-body{color:#fff;--tx:#fff;--mut:#ffffffb0;--line:#ffffff35;--card:color-mix(in srgb,var(--c) 45%,#000);--bg:color-mix(in srgb,var(--c) 40%,#000);background:linear-gradient(170deg,color-mix(in srgb,var(--c) 35%,#000),var(--c) 75%,color-mix(in srgb,var(--c) 30%,#000)) fixed;min-height:100vh;color-scheme:dark}
-.light body{--tx:#111;--mut:#555;--line:#0002;--card:#fff;--bg:#f2f4f7;background:var(--bg);color:var(--tx);color-scheme:light}
-header{display:flex;gap:8px;background:var(--card);border-radius:0;padding:10px}header input{margin:0}
-button,.btn{background:linear-gradient(color-mix(in srgb,var(--c) 70%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 75%,#000));color:#fff}
-.alt{background:var(--card);color:var(--tx)}
-main{padding:0 30px 90px 0}h2{background:#8884;color:var(--tx);padding:3px 12px;margin:0;scroll-margin-top:66px}
-.row{background:none;padding:10px 12px;font-size:19px}.av{border-radius:6px;background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c))}
-#me{font-size:19px;padding:14px 12px}
-#az{position:fixed;right:2px;top:68px;bottom:76px;display:flex;flex-direction:column;justify-content:space-between;width:24px;text-align:center;font:12px monospace}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card)}nav button{flex:1;background:none;color:var(--tx);border-radius:0;font-size:13px;padding:10px 0}nav .on{background:#8886}nav b{display:block;font-size:22px}
-#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#keys button{font-size:28px;padding:14px;background:var(--card);color:var(--tx)}#dn{font-size:30px}
-.pad{padding:12px}#view .av{width:110px;height:110px;font-size:40px;margin:auto}
-[hidden]{display:none!important}
+#view .av{width:110px;height:110px;font-size:40px;margin:auto}
 </style></head><body>
-<header><button id="menu" aria-label="Settings">⚙</button><input id="q" type="search" placeholder="Search"><button id="add" style="position:static;padding:8px 14px;box-shadow:none" aria-label="New contact">👤+</button></header>
-<div id="me"></div><main id="list"></main><div id="az"></div>
-<section id="dial" class="pad" hidden><input id="dn" type="tel" placeholder="Enter number"><div id="keys"></div><div class="two"><button id="dc">📞 Call</button><button id="ds">👤 Save</button></div></section>
-<nav><button data-tab="dial"><b>⌨</b>Dialler</button><button data-tab="log"><b>⇄</b>Call log</button><button data-tab="con" class="on"><b>📇</b>Contacts</button><button data-tab="fav"><b>★</b>Favourites</button></nav>
+<header><div class="top"><h1>My Contacts <small id="count"></small></h1><button id="menu" aria-label="Settings">⚙</button></div>
+<input id="q" type="search" placeholder="Search name, number or address"></header>
+<main id="list"></main><button id="add">+ New contact</button>
 <dialog id="view"></dialog>
 
 <dialog id="edit"><form id="f" method="dialog">
@@ -49,7 +36,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card)}n
 </form></dialog>
 
 <dialog id="set">
-<h2>My number</h2><input id="mine" type="tel" placeholder="Your phone number"><h2>Appearance</h2><button class="alt" id="dark" style="width:100%">Light / dark mode</button><div class="two" id="colors" style="flex-wrap:wrap"></div>
+<h2>Appearance</h2><button class="alt" id="dark" style="width:100%">Light / dark mode</button><div class="two" id="colors"></div>
 <h2>Import contacts</h2><label class="btn">Gmail file (.csv or .vcf) or phone backup (.vcf)<input id="imp" type="file" accept=".csv,.vcf,text/*" hidden></label>
 <h2>Backup</h2><div class="two"><button id="bak">Back up</button><label class="btn">Restore<input id="res" type="file" accept=".json" hidden></label></div>
 <div class="two"><button class="alt" id="close">Close</button></div></dialog>
@@ -61,24 +48,20 @@ open.onupgradeneeded=()=>open.result.createObjectStore('c',{keyPath:'id'});
 open.onsuccess=()=>{db=open.result;load();navigator.storage&&navigator.storage.persist&&navigator.storage.persist()};
 function write(fn){const t=db.transaction('c','readwrite');fn(t.objectStore('c'));t.oncomplete=load;t.onerror=t.onabort=()=>alert('Could not save. Phone storage may be full.')}
 function load(){const r=db.transaction('c').objectStore('c').getAll();r.onsuccess=()=>{all=r.result.sort((a,b)=>a.name.localeCompare(b.name));draw()}}
-let tab='con';
-const av=(p,n)=>p?`<img class="av" alt="" src="${esc(p)}">`:`<span class="av"><svg viewBox="0 0 24 24" width="80%" fill="#fff"><circle cx="12" cy="8" r="5"/><path d="M3 24c0-13 18-13 18 0z"/></svg></span>`;
-const grp=c=>/^[a-z]/i.test(c.name)?c.name[0].toUpperCase():'#';
-const row=(c,sub,id)=>`<div class="row" data-id="${esc(id)}">${av(c.photo)}<div>${esc(c.name)}<small>${esc(sub)}</small></div></div>`;
-const logs=()=>JSON.parse(localStorage.log||'[]');
+const av=(p,n)=>p?`<img class="av" alt="" src="${esc(p)}">`:`<span class="av">${esc((n||'?')[0].toUpperCase())}</span>`;
 function draw(){const q=$('#q').value.toLowerCase();let L='',h='';
-$('header').hidden=tab==='dial'||tab==='log';$('#dial').hidden=tab!=='dial';$('#list').hidden=tab==='dial';$('#az').hidden=tab!=='con';
-$('#me').hidden=tab!=='con'||!localStorage.mine;$('#me').textContent='My number: '+localStorage.mine;
-if(tab==='log')h='<h2>Calls made from this app</h2>'+logs().map(x=>{const c=all.find(c=>c.nums.some(y=>y.n===x.n))||{name:x.n};return`<a href="tel:${esc(x.n)}" style="color:inherit;text-decoration:none">${row(c,x.n+', '+new Date(x.t).toLocaleString(),'')}</a>`}).join('');
-else for(const c of [...all].sort((a,b)=>grp(a).localeCompare(grp(b)))){if(tab==='fav'&&!c.fav)continue;if(q&&!(c.name+c.email+c.nums.map(x=>x.n+' '+x.a).join()).toLowerCase().includes(q))continue;
-if(grp(c)!==L)h+=`<h2 id="g${L=grp(c)}">${L}</h2>`;h+=row(c,'',c.id)}
-$('#list').innerHTML=h||'<p class="pad">Nothing here yet.</p>'}
-function view(c){$('#view').innerHTML=`${av(c.photo)}<h1 style="text-align:center;margin:10px">${esc(c.name)}</h1>
+for(const c of all){if(q&&!(c.name+c.email+c.nums.map(x=>x.n+' '+x.a).join()).toLowerCase().includes(q))continue;
+const l=(c.name[0]||'#').toUpperCase();if(l!==L)h+=`<h2>${esc(L=l)}</h2>`;
+const n=(c.nums.find(x=>x.n)||{}).n||'';
+h+=`<div class="row" data-id="${esc(c.id)}">${av(c.photo,c.name)}<div>${esc(c.name)}<small>${esc(n)}${c.nums.length>1?' +'+(c.nums.length-1)+' more':''}</small></div>${n?`<a class="call" href="tel:${esc(n)}">Call</a>`:''}</div>`}
+$('#count').textContent=all.length;
+$('#list').innerHTML=h||'<p>No contacts found. Tap “New contact”, or import a file from ⚙.</p>'}
+function view(c){$('#view').innerHTML=`${av(c.photo,c.name)}<h1 style="text-align:center;margin:10px">${esc(c.name)}</h1>
 ${c.nums.map(x=>`<div class="num"><small>${esc(x.t)}</small><div style="font-size:20px">${esc(x.n)}</div><div style="white-space:pre-line">${esc(x.a)}</div>${x.n?`<div class="two"><a class="btn" style="text-decoration:none" href="tel:${esc(x.n)}">Call</a><a class="btn" style="text-decoration:none" href="sms:${esc(x.n)}">Message</a></div>`:''}</div>`).join('')}
 <p>${esc(c.email)}</p><p style="white-space:pre-line">${esc(c.note)}</p>
-<button id="star" style="width:100%">${c.fav?'★ Remove from favourites':'☆ Add to favourites'}</button><div class="two"><button class="alt" id="back">Close</button><button id="ed">Edit</button></div>`;
+<div class="two"><button class="alt" id="back">Close</button><button id="ed">Edit</button></div>`;
 $('#back').onclick=()=>$('#view').close();$('#ed').onclick=()=>{$('#view').close();show(c)};
-$('#star').onclick=()=>{c.fav=!c.fav;write(s=>s.put(c));view(c)};if(!$('#view').open)$('#view').showModal()}
+if(!$('#view').open)$('#view').showModal()}
 function numRow(x={}){const d=document.createElement('div');d.className='num';
 d.innerHTML=`<select>${['Mobile','Home','Work','Other'].map(t=>`<option${t===x.t?' selected':''}>${t}</option>`).join('')}</select><input type="tel" placeholder="Phone number" value="${esc(x.n)}"><textarea placeholder="Address for this number">${esc(x.a)}</textarea><button type="button" class="alt">Remove</button>`;
 d.querySelector('button').onclick=()=>d.remove();$('#nums').append(d)}
@@ -89,21 +72,14 @@ $('#f').onsubmit=()=>{const nums=[...document.querySelectorAll('.num')].map(d=>(
 write(s=>s.put({id:cur?cur.id:crypto.randomUUID(),name:$('#name').value.trim(),email:$('#email').value,note:$('#note').value,photo:pic,nums,fav:!!(cur&&cur.fav)}))};
 $('#photo').onchange=async e=>{if(!e.target.files[0])return;const b=await createImageBitmap(e.target.files[0]),k=Math.min(1,600/Math.max(b.width,b.height)),v=document.createElement('canvas');
 v.width=b.width*k;v.height=b.height*k;v.getContext('2d').drawImage(b,0,0,v.width,v.height);pic=v.toDataURL('image/jpeg',.85);$('#pv').innerHTML=av(pic)};
-$('#list').onclick=e=>{const r=e.target.closest('.row');const c=r&&all.find(c=>c.id===r.dataset.id);if(c)view(c)};
+$('#list').onclick=e=>{const r=e.target.closest('.row');if(r&&!e.target.closest('a'))view(all.find(c=>c.id===r.dataset.id))};
 $('#add').onclick=()=>show();$('#more').onclick=()=>numRow();$('#cancel').onclick=()=>$('#edit').close();$('#q').oninput=draw;
 $('#del').onclick=()=>{if(confirm('Delete this contact?')){write(s=>s.delete(cur.id));$('#edit').close()}};
 $('#menu').onclick=()=>$('#set').showModal();$('#close').onclick=()=>$('#set').close();
-const theme=()=>{const d=document.documentElement;d.classList.toggle('light',localStorage.light==='1');d.style.setProperty('--c',localStorage.color||'#1456b8')};
-$('#dark').onclick=()=>{localStorage.light=localStorage.light==='1'?'0':'1';theme()};
-for(const[n,c]of Object.entries({Blue:'#1456b8',Orange:'#e06000',Red:'#b00824',Green:'#127a3a',Purple:'#6b21a8',Pink:'#be1865',Teal:'#0f766e',Black:'#3a3f47'})){const b=document.createElement('button');b.className='sw';b.style.cssText='flex:none;background:'+c;b.setAttribute('aria-label',n);b.onclick=()=>{localStorage.color=c;theme()};$('#colors').append(b)}theme();
-$('#mine').value=localStorage.mine||'';$('#mine').oninput=e=>{localStorage.mine=e.target.value;draw()};
-for(const k of'123456789*0#'){const b=document.createElement('button');b.textContent=k;b.onclick=()=>$('#dn').value+=k;$('#keys').append(b)}
-const record=n=>{localStorage.log=JSON.stringify([{n,t:Date.now()},...logs()].slice(0,100))};
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="tel:"]');if(a){record(a.getAttribute('href').slice(4));setTimeout(draw)}});
-$('#dc').onclick=()=>{const n=$('#dn').value.trim();if(n){record(n);location.href='tel:'+encodeURIComponent(n)}};
-$('#ds').onclick=()=>{show();$('.num input').value=$('#dn').value};
-for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));draw();scrollTo(0,0)};
-for(const l of'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'){const s=document.createElement('span');s.textContent=l;s.onclick=()=>{const t=document.getElementById('g'+l);t&&t.scrollIntoView()};$('#az').append(s)}
+const theme=()=>{document.documentElement.classList.toggle('dark',localStorage.dark==='1');document.documentElement.style.setProperty('--c',localStorage.color||'#0f766e')};
+$('#dark').onclick=()=>{localStorage.dark=localStorage.dark==='1'?'0':'1';theme()};
+for(const c of['#0f766e','#1d4ed8','#7c3aed','#be123c','#c2410c']){const b=document.createElement('button');b.className='sw';b.style.background=c;b.setAttribute('aria-label','Colour '+c);b.onclick=()=>{localStorage.color=c;theme()};$('#colors').append(b)}theme();
+
 function contact(name,nums,email,adrs,photo,note){adrs.forEach((a,i)=>nums[i]?nums[i].a=a:nums.push({t:'Home',n:'',a}));
 return{id:crypto.randomUUID(),name:name||(nums[0]||{}).n||email||'No name',email:email||'',nums,photo:photo||'',note:note||''}}
 function vcf(text){text=text.replace(/\r/g,'').replace(/\n[ \t]/g,'');let p;do{p=text;text=text.replace(/(QUOTED-PRINTABLE[^\n]*)=\n/i,'$1')}while(p!==text);
