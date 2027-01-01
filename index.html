@@ -28,7 +28,7 @@ dialog::backdrop{background:#0008}.num{border:1px solid var(--line);border-radiu
 
 <dialog id="edit"><form id="f" method="dialog">
 <div class="top"><span id="pv"></span><label class="btn alt">Choose photo<input id="photo" type="file" accept="image/*" hidden></label></div>
-<input id="name" placeholder="Full name" required><input id="email" type="email" placeholder="Email">
+<input id="name" placeholder="Full name" required><input id="email" type="text" inputmode="email" placeholder="Email">
 <div id="nums"></div><button type="button" class="alt" id="more">+ Add another number</button>
 <textarea id="note" placeholder="Notes"></textarea>
 <div class="two"><button type="button" class="alt" id="cancel">Cancel</button><button>Save contact</button></div>
@@ -57,8 +57,8 @@ h+=`<div class="row" data-id="${esc(c.id)}">${av(c.photo,c.name)}<div>${esc(c.na
 $('#count').textContent=all.length;
 $('#list').innerHTML=h||'<p>No contacts found. Tap “New contact”, or import a file from ⚙.</p>'}
 function view(c){$('#view').innerHTML=`${av(c.photo,c.name)}<h1 style="text-align:center;margin:10px">${esc(c.name)}</h1>
-${c.nums.map(x=>`<div class="num"><small>${esc(x.t)}</small><div style="font-size:20px">${esc(x.n)}</div><div style="white-space:pre-line">${esc(x.a)}</div>${x.n?`<div class="two"><a class="btn" style="text-decoration:none" href="tel:${esc(x.n)}">Call</a><a class="btn" style="text-decoration:none" href="sms:${esc(x.n)}">Message</a></div>`:''}</div>`).join('')}
-<p>${esc(c.email)}</p><p style="white-space:pre-line">${esc(c.note)}</p>
+${c.nums.map(x=>`<div class="num"><small>${esc(x.t)}</small><div style="font-size:20px">${esc(x.n)}</div><div style="white-space:pre-line">Address: ${esc(x.a)||'Not added'}</div>${x.n?`<div class="two"><a class="btn" style="text-decoration:none" href="tel:${esc(x.n)}">Call</a><a class="btn" style="text-decoration:none" href="sms:${esc(x.n)}">Message</a></div>`:''}</div>`).join('')}
+<p>Email: ${esc(c.email)||'Not added'}</p><p style="white-space:pre-line">Notes: ${esc(c.note)||'Not added'}</p>
 <div class="two"><button class="alt" id="back">Close</button><button id="ed">Edit</button></div>`;
 $('#back').onclick=()=>$('#view').close();$('#ed').onclick=()=>{$('#view').close();show(c)};
 if(!$('#view').open)$('#view').showModal()}
@@ -68,8 +68,8 @@ d.querySelector('button').onclick=()=>d.remove();$('#nums').append(d)}
 function show(c){cur=c;pic=c?c.photo:'';$('#f').reset();$('#nums').innerHTML='';
 for(const k of['name','email','note'])$('#'+k).value=c&&c[k]||'';
 (c&&c.nums.length?c.nums:[{}]).forEach(numRow);$('#pv').innerHTML=av(pic,c&&c.name);$('#del').hidden=!c;$('#edit').showModal()}
-$('#f').onsubmit=()=>{const nums=[...document.querySelectorAll('.num')].map(d=>({t:d.children[0].value,n:d.children[1].value.trim(),a:d.children[2].value.trim()})).filter(x=>x.n||x.a);
-write(s=>s.put({id:cur?cur.id:crypto.randomUUID(),name:$('#name').value.trim(),email:$('#email').value,note:$('#note').value,photo:pic,nums,fav:!!(cur&&cur.fav)}))};
+$('#f').onsubmit=()=>{const nums=[...document.querySelectorAll('#nums .num')].map(d=>({t:d.children[0].value,n:d.children[1].value.trim(),a:d.children[2].value.trim()})).filter(x=>x.n||x.a);
+const rec={id:cur?cur.id:crypto.randomUUID(),name:$('#name').value.trim(),email:$('#email').value,note:$('#note').value,photo:pic,nums,fav:!!(cur&&cur.fav)};write(s=>s.put(rec));setTimeout(()=>view(rec),100)};
 $('#photo').onchange=async e=>{if(!e.target.files[0])return;const b=await createImageBitmap(e.target.files[0]),k=Math.min(1,600/Math.max(b.width,b.height)),v=document.createElement('canvas');
 v.width=b.width*k;v.height=b.height*k;v.getContext('2d').drawImage(b,0,0,v.width,v.height);pic=v.toDataURL('image/jpeg',.85);$('#pv').innerHTML=av(pic)};
 $('#list').onclick=e=>{const r=e.target.closest('.row');if(r&&!e.target.closest('a'))view(all.find(c=>c.id===r.dataset.id))};
