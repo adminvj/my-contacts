@@ -4,12 +4,12 @@
 <style>
 :root{--c:#0f766e;--bg:#f3f6f6;--card:#fff;--tx:#14201f;--mut:#617270;--line:#dce5e4}
 .dark{--bg:#101817;--card:#192423;--tx:#e8f0ef;--mut:#93a5a3;--line:#2b3a38;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+*{box-sizing:border-box}body{margin:0;font:1rem system-ui,sans-serif;background:var(--bg);color:var(--tx)}
 header{position:sticky;top:0;background:var(--c);color:#fff;padding:14px;border-radius:0 0 20px 20px}
-.top{display:flex;justify-content:space-between;align-items:center}h1{font-size:22px;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center}h1{font-size:1.375rem;margin:0}
 input,select,textarea{width:100%;font:inherit;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)}
 button,.btn{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--c);color:#fff;cursor:pointer;display:block;text-align:center}
-main{padding:8px 12px 90px;max-width:640px;margin:auto}h2{font-size:14px;color:var(--c);margin:14px 6px 4px}
+main{padding:8px 12px 90px;max-width:640px;margin:auto}h2{font-size:.875rem;color:var(--c);margin:14px 6px 4px}
 .row{display:flex;gap:12px;align-items:center;background:var(--card);padding:10px;border-bottom:1px solid var(--line)}
 .row div:nth-child(2){flex:1;min-width:0}.row small{display:block;color:var(--mut)}
 .av{width:46px;height:46px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;object-fit:cover;flex:none}
@@ -22,7 +22,7 @@ dialog::backdrop{background:#0008}.num{border:1px solid var(--line);border-radiu
 #view .av{width:110px;height:110px;font-size:40px;margin:auto}
 </style></head><body>
 <header><div class="top"><h1>My Contacts <small id="count"></small></h1><button id="menu" aria-label="Settings">⚙</button></div>
-<input id="q" type="search" placeholder="Search name, number or address"></header>
+<input id="q" type="search" placeholder="Search name, number or address"><button id="fv" style="border:1px solid #fff8">☆ Show favourites</button></header>
 <main id="list"></main><button id="add">+ New contact</button>
 <dialog id="view"></dialog>
 
@@ -36,13 +36,13 @@ dialog::backdrop{background:#0008}.num{border:1px solid var(--line);border-radiu
 </form></dialog>
 
 <dialog id="set">
-<h2>Appearance</h2><button class="alt" id="dark" style="width:100%">Light / dark mode</button><div class="two" id="colors"></div>
+<h2>Text size</h2><select id="size"><option value="14">Small</option><option value="16">Normal</option><option value="19">Large</option><option value="22">Extra large</option></select><h2>Appearance</h2><button class="alt" id="dark" style="width:100%">Light / dark mode</button><div class="two" id="colors"></div>
 <h2>Import contacts</h2><label class="btn">Gmail file (.csv or .vcf) or phone backup (.vcf)<input id="imp" type="file" accept=".csv,.vcf,text/*" hidden></label>
 <h2>Backup</h2><div class="two"><button id="bak">Back up</button><label class="btn">Restore<input id="res" type="file" accept=".json" hidden></label></div>
 <div class="two"><button class="alt" id="close">Close</button></div></dialog>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-let db,all=[],cur,pic='';
+let db,all=[],cur,pic='',favOnly=false;
 const open=indexedDB.open('contacts',1);
 open.onupgradeneeded=()=>open.result.createObjectStore('c',{keyPath:'id'});
 open.onsuccess=()=>{db=open.result;load();navigator.storage&&navigator.storage.persist&&navigator.storage.persist()};
@@ -50,18 +50,18 @@ function write(fn){const t=db.transaction('c','readwrite');fn(t.objectStore('c')
 function load(){const r=db.transaction('c').objectStore('c').getAll();r.onsuccess=()=>{all=r.result.sort((a,b)=>a.name.localeCompare(b.name));draw()}}
 const av=(p,n)=>p?`<img class="av" alt="" src="${esc(p)}">`:`<span class="av">${esc((n||'?')[0].toUpperCase())}</span>`;
 function draw(){const q=$('#q').value.toLowerCase();let L='',h='';
-for(const c of all){if(q&&!(c.name+c.email+c.nums.map(x=>x.n+' '+x.a).join()).toLowerCase().includes(q))continue;
+for(const c of all){if(favOnly&&!c.fav)continue;if(q&&!(c.name+c.email+c.nums.map(x=>x.n+' '+x.a).join()).toLowerCase().includes(q))continue;
 const l=(c.name[0]||'#').toUpperCase();if(l!==L)h+=`<h2>${esc(L=l)}</h2>`;
 const n=(c.nums.find(x=>x.n)||{}).n||'';
-h+=`<div class="row" data-id="${esc(c.id)}">${av(c.photo,c.name)}<div>${esc(c.name)}<small>${esc(n)}${c.nums.length>1?' +'+(c.nums.length-1)+' more':''}</small></div>${n?`<a class="call" href="tel:${esc(n)}">Call</a>`:''}</div>`}
+h+=`<div class="row" data-id="${esc(c.id)}">${av(c.photo,c.name)}<div>${c.fav?'⭐ ':''}${esc(c.name)}<small>${esc(n)}${c.nums.length>1?' +'+(c.nums.length-1)+' more':''}</small></div>${n?`<a class="call" href="tel:${esc(n)}">Call</a>`:''}</div>`}
 $('#count').textContent=all.length;
 $('#list').innerHTML=h||'<p>No contacts found. Tap “New contact”, or import a file from ⚙.</p>'}
 function view(c){$('#view').innerHTML=`${av(c.photo,c.name)}<h1 style="text-align:center;margin:10px">${esc(c.name)}</h1>
-${c.nums.map(x=>`<div class="num"><small>${esc(x.t)}</small><div style="font-size:20px">${esc(x.n)}</div><div style="white-space:pre-line">Address: ${esc(x.a)||'Not added'}</div>${x.n?`<div class="two"><a class="btn" style="text-decoration:none" href="tel:${esc(x.n)}">Call</a><a class="btn" style="text-decoration:none" href="sms:${esc(x.n)}">Message</a></div>`:''}</div>`).join('')}
+${c.nums.map(x=>`<div class="num"><small>${esc(x.t)}</small><div style="font-size:1.25rem">${esc(x.n)}</div><div style="white-space:pre-line">Address: ${esc(x.a)||'Not added'}</div>${x.n?`<div class="two"><a class="btn" style="text-decoration:none" href="tel:${esc(x.n)}">Call</a><a class="btn" style="text-decoration:none" href="sms:${esc(x.n)}">Message</a></div>`:''}</div>`).join('')}
 <p>Email: ${esc(c.email)||'Not added'}</p><p style="white-space:pre-line">Notes: ${esc(c.note)||'Not added'}</p>
-<div class="two"><button class="alt" id="back">Close</button><button id="ed">Edit</button></div>`;
+<button id="star" style="width:100%">${c.fav?'★ Remove star':'☆ Mark with star'}</button><div class="two"><button class="alt" id="back">Close</button><button id="ed">Edit</button></div>`;
 $('#back').onclick=()=>$('#view').close();$('#ed').onclick=()=>{$('#view').close();show(c)};
-if(!$('#view').open)$('#view').showModal()}
+$('#star').onclick=()=>{c.fav=!c.fav;write(s=>s.put(c));view(c)};if(!$('#view').open)$('#view').showModal()}
 function numRow(x={}){const d=document.createElement('div');d.className='num';
 d.innerHTML=`<select>${['Mobile','Home','Work','Other'].map(t=>`<option${t===x.t?' selected':''}>${t}</option>`).join('')}</select><input type="tel" placeholder="Phone number" value="${esc(x.n)}"><textarea placeholder="Address for this number">${esc(x.a)}</textarea><button type="button" class="alt">Remove</button>`;
 d.querySelector('button').onclick=()=>d.remove();$('#nums').append(d)}
@@ -73,6 +73,8 @@ const rec={id:cur?cur.id:crypto.randomUUID(),name:$('#name').value.trim(),email:
 $('#photo').onchange=async e=>{if(!e.target.files[0])return;const b=await createImageBitmap(e.target.files[0]),k=Math.min(1,600/Math.max(b.width,b.height)),v=document.createElement('canvas');
 v.width=b.width*k;v.height=b.height*k;v.getContext('2d').drawImage(b,0,0,v.width,v.height);pic=v.toDataURL('image/jpeg',.85);$('#pv').innerHTML=av(pic)};
 $('#list').onclick=e=>{const r=e.target.closest('.row');if(r&&!e.target.closest('a'))view(all.find(c=>c.id===r.dataset.id))};
+$('#fv').onclick=()=>{favOnly=!favOnly;$('#fv').textContent=favOnly?'Show all contacts':'☆ Show favourites';draw()};
+const size=v=>document.documentElement.style.fontSize=v+'px';$('#size').value=localStorage.size||'16';size($('#size').value);$('#size').onchange=e=>{localStorage.size=e.target.value;size(e.target.value)};
 $('#add').onclick=()=>show();$('#more').onclick=()=>numRow();$('#cancel').onclick=()=>$('#edit').close();$('#q').oninput=draw;
 $('#del').onclick=()=>{if(confirm('Delete this contact?')){write(s=>s.delete(cur.id));$('#edit').close()}};
 $('#menu').onclick=()=>$('#set').showModal();$('#close').onclick=()=>$('#set').close();
